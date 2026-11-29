@@ -1,8 +1,9 @@
 <template>
   <!-- 20251013 從h-screen改成h-full 避免出現窗雙重卷軸 -->
   <div class="w-screen h-full overflow-y-auto relative flex flex-col">
-    <EditHeader v-if="currentMode == 'edit' || currentMode == 'split'" v-model:title="title" v-model:tags="tags"
-      :all-tags="allTags" @add-tag="onAddTag" @remove-tag="onRemoveTag" @pick-tag="onPickTag" />
+    <EditHeader v-if="currentMode == 'edit' || currentMode == 'split'" :title="title" :tags="tags" :all-tags="allTags"
+      @update:title="title = $event" @update:tags="tags = $event" @add-tag="onAddTag" @remove-tag="onRemoveTag"
+      @pick-tag="onPickTag" />
 
     <Header v-else-if="title" :title="title" :create-date="createDate" :tags="tags" />
 
@@ -46,3 +47,8 @@ watch(currentMode, (mode) => {
   if (mode != 'view') loadAllTags()
 })
 </script>
+
+<!-- 20261129 不要聽信將這邊刪掉 會導致md不顯示表格匡線 -->
+<style scoped>
+@import url("~/assets/css/markdown.css");
+</style>
