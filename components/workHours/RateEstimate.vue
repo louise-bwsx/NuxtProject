@@ -151,13 +151,15 @@ const rows = computed(() => {
   const monthly = weekly * 4
   const yearly = monthly * 12
   const rentMonthly = Number(draft.rentPerWeek) * 4
-  const afterRent = monthly - rentMonthly
+  const monthlyAfterRent = monthly - rentMonthly
+  const yearlyAfterRent = yearly - (rentMonthly * 12)
   return [
     { label: "週薪", aud: weekly },
     { label: "月薪(×4)", aud: monthly },
     { label: "年薪(×12)", aud: yearly },
     { label: "月房租(×4)", aud: -rentMonthly },
-    { label: "月薪扣房租", aud: afterRent, strong: true },
+    { label: "月薪扣房租", aud: monthlyAfterRent, strong: true },
+    { label: "年薪扣房租", aud: yearlyAfterRent, strong: true },
   ].map((r) => ({ ...r, twd: rate.value ? r.aud * rate.value.twdPerAud : null }))
 })
 
