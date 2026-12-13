@@ -36,11 +36,28 @@
     </div>
 
     <div class="flex space-x-2">
-      <el-select v-model="selectedCurrency" size="large" style="width: 150px">
+      <el-select v-model="selectedCurrency" size="large" style="width: 110px">
         <el-option v-for="item in currencyOptions" :key="item.code" :label="item.name" :value="item.name" />
       </el-select>
 
-      <el-input type="number" v-model="amount" placeholder="請輸入金額" clearable size="large" />
+      <el-input class="flex-1" type="number" v-model="amount" placeholder="請輸入金額" clearable size="large" />
+
+      <button @click="showCalc = true" class="btn px-4 shrink-0 whitespace-nowrap">計算</button>
+    </div>
+
+    <!-- 計算機面板 -->
+    <div v-if="showCalc" class="fixed inset-0 z-50 flex items-end bg-black/50" @click.self="showCalc = false">
+      <div class="w-full bg-base-200 p-4 space-y-3 rounded-t-2xl">
+        <div class="text-right text-sm opacity-60 min-h-[1.25rem] break-all">{{ expr || '0' }}</div>
+        <div class="text-right text-3xl font-semibold min-h-[2.25rem]">{{ calcResult ?? '' }}</div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button v-for="k in calcKeys" :key="k" @click="pressKey(k)" class="btn py-3 text-lg"
+            :class="k === '0' ? 'col-span-2' : ''">{{ k }}</button>
+        </div>
+
+        <button @click="applyCalc" class="btn w-full py-3 text-lg">帶入金額</button>
+      </div>
     </div>
   </div>
 </template>
@@ -177,6 +194,42 @@ const currencyOptions = computed(() => {
     .filter(code => code in currencyCNMap)
     .map(code => ({ code, name: currencyCNMap[code] }))
 })
+
+const showCalc = ref(false)
+const expr = ref('')
+const calcKeys = [
+  'AC', '⌫', '÷', '×',
+  '7', '8', '9', '-',
+  '4', '5', '6', '+',
+  '1', '2', '3', '=',
+  '0', '.',
+]
+
+// 即時算出目前算式的結果（算式不完整時為 null）
+const calcResult = computed(() => {
+  const s = expr.value.replace(/×/g, '*').replace(/÷/g, '/')
+  if (!s || !/^[\d+\-*/.() ]+$/.test(s)) return null // 白名單，只允許數字和運算符號
+  try {
+    const v = Function(`"use strict";return (${s})`)()
+    return Number.isFinite(v) ? Number(v.toFixed(8)) : null
+  } catch {
+    return null
+  }
+})
+
+const pressKey = (k) => {
+  if (k === 'AC') expr.value = ''
+  else if (k === '⌫') expr.value = expr.value.slice(0, -1)
+  else if (k === '=') {
+    if (calcResult.value !== null) expr.value = String(calcResult.value)
+  } else expr.value += k
+}
+
+const applyCalc = () => {
+  if (calcResult.value !== null) amount.value = calcResult.value
+  showCalc.value = false
+  expr.value = ''
+}
 
 onMounted(async () => {
   const storedCurrency = localStorage.getItem('selectedCurrency')
