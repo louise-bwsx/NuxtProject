@@ -88,7 +88,6 @@ const currencyCNMap = {
 }
 const lastRefreshTime = ref("")
 const formattedLastRefreshTime = ref("")
-const FIVE_MINUTES = 5 * 60 * 1000 // 5 分鐘的毫秒數
 const sortedKeys = ref([...commonCurrencies]) // 初始順序與 commonCurrencies 一樣
 
 // 拖曳相關
@@ -154,8 +153,10 @@ const refreshCurrency = async () => {
 
 const saveRefreshTime = () => {
   const now = dateTimeStore.now()
-  //20251013 取消now.toLocaleString now.toISOString 因為now的回傳值更改了
+  // 20251013 取消now.toLocaleString now.toISOString 因為now的回傳值更改了
   lastRefreshTime.value = now
+  // 20261213 畫面上的時間也要即時更新
+  formattedLastRefreshTime.value = now
   localStorage.setItem("formattedLastRefreshTime", now)
   localStorage.setItem("lastRefreshTime", now)
 }
@@ -183,26 +184,19 @@ onMounted(async () => {
     sortedKeys.value = JSON.parse(storedKeys)
   }
 
-  // 改用 new Date() 取得當前時間的 Date 物件
-  const now = new Date()
-  formattedLastRefreshTime.value = localStorage.getItem("formattedLastRefreshTime")
-  console.log(`formattedLastRefreshTime: ${formattedLastRefreshTime.value}`)
-  const last = localStorage.getItem("lastRefreshTime")
-
-  if (last === null) {
-    await refreshCurrency()
-    return;
+  // 先顯示快取，讓畫面不會空白（抓取失敗時也能保底）
+  const cachedRates = localStorage.getItem("rates")
+  if (cachedRates) {
+    rates.value = JSON.parse(cachedRates)
+    formattedLastRefreshTime.value = localStorage.getItem("formattedLastRefreshTime") || ""
   }
 
-  const lastDate = new Date(last)
-  const diff = now - lastDate
-  // 20250630 louise 避免舊版錯誤 導致不更新資料 新增Number.isNaN()
-  if (diff > FIVE_MINUTES || Number.isNaN(diff)) {
+  // 每次進入頁面都即時更新匯率與更新時間
+  try {
     await refreshCurrency()
-    return;
+  } catch (e) {
+    console.error('匯率更新失敗，使用快取資料', e)
   }
-  lastRefreshTime.value = last
-  rates.value = JSON.parse(localStorage.getItem("rates"))
 })
 </script>
 
