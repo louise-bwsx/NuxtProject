@@ -37,7 +37,7 @@
 
     <div class="flex space-x-2">
       <el-select v-model="selectedCurrency" size="large" style="width: 150px">
-        <el-option v-for="([code, name]) in Object.entries(currencyCNMap)" :key="code" :label="name" :value="name" />
+        <el-option v-for="item in currencyOptions" :key="item.code" :label="item.name" :value="item.name" />
       </el-select>
 
       <el-input type="number" v-model="amount" placeholder="請輸入金額" clearable size="large" />
@@ -170,6 +170,13 @@ const getFlagSrc = (currencyCode) => {
   const key = currencyCode.toLowerCase()
   return flagImages[`/assets/images/flag/ic_flag_${key}.png`] || ''
 }
+
+// 20261213 順序跟列表（sortedKeys）保持一致
+const currencyOptions = computed(() => {
+  return sortedKeys.value
+    .filter(code => code in currencyCNMap)
+    .map(code => ({ code, name: currencyCNMap[code] }))
+})
 
 onMounted(async () => {
   const storedCurrency = localStorage.getItem('selectedCurrency')
