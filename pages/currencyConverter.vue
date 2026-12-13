@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col mx-auto w-full h-full space-y-4 pt-6 px-6 overflow-hidden aaa">
+  <div class="flex flex-col mx-auto w-full h-full space-y-4 pt-2 px-2 overflow-hidden aaa">
     <div class="text-lg font-semibold flex items-center">上次更新時間 {{ formattedLastRefreshTime }}</div>
 
     <button @click="resetSort" class="btn px-4 py-2">清除存檔排序</button>
