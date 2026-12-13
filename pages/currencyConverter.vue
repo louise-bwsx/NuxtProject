@@ -45,18 +45,23 @@
       <button @click="showCalc = true" class="btn px-4 shrink-0 whitespace-nowrap">計算</button>
     </div>
 
-    <!-- 計算機面板 -->
-    <div v-if="showCalc" class="fixed inset-0 z-50 flex items-end bg-black/50" @click.self="showCalc = false">
-      <div class="w-full bg-base-200 p-4 space-y-3 rounded-t-2xl">
+    <!-- 榜樣目前最好的背景淡入淡出選單 -->
+    <!-- 計算機面板：背景淡入淡出 + 面板從底部滑入 -->
+    <div class="fixed inset-0 z-50 flex items-end bg-black/50 transition-opacity duration-300"
+      :class="showCalc ? 'opacity-100' : 'opacity-0 pointer-events-none'" @click.self="showCalc = false">
+      <div class="w-full bg-base-200 p-4 space-y-3 rounded-t-2xl transition-transform duration-300 ease-out"
+        :class="showCalc ? 'translate-y-0' : 'translate-y-full'">
         <div class="text-right text-sm opacity-60 min-h-[1.25rem] break-all">{{ expr || '0' }}</div>
         <div class="text-right text-3xl font-semibold min-h-[2.25rem]">{{ calcResult ?? '' }}</div>
 
         <div class="grid grid-cols-4 gap-2">
-          <button v-for="k in calcKeys" :key="k" @click="pressKey(k)" class="btn py-3 text-lg"
+          <button v-for="k in calcKeys" :key="k" @click="pressKey(k)"
+            class="btn py-3 text-lg transition-transform duration-100 active:scale-95"
             :class="k === '0' ? 'col-span-2' : ''">{{ k }}</button>
         </div>
 
-        <button @click="applyCalc" class="btn w-full py-3 text-lg">帶入金額</button>
+        <button @click="applyCalc"
+          class="btn w-full py-3 text-lg transition-transform duration-100 active:scale-95">帶入金額</button>
       </div>
     </div>
   </div>
@@ -228,7 +233,7 @@ const pressKey = (k) => {
 const applyCalc = () => {
   if (calcResult.value !== null) amount.value = calcResult.value
   showCalc.value = false
-  expr.value = ''
+  setTimeout(() => { expr.value = '' }, 300) // 等滑出動畫結束再清空
 }
 
 onMounted(async () => {
