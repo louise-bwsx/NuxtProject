@@ -29,7 +29,7 @@
       <div class="text-4xl text-slate-400">☁</div>
       <h2 class="mt-2 font-semibold">目前無法取得天氣</h2>
       <p class="mt-1 text-sm text-slate-400">{{ error }}</p>
-      <button class="mt-4 rounded-md bg-slate-700 px-4 py-2 text-sm" @click="loadWeather(query)">
+      <button class="mt-4 rounded-md bg-slate-700 px-4 py-2 text-sm" @click="locateMe">
         再試一次
       </button>
     </div>
@@ -67,12 +67,18 @@
             <span v-if="selectedDate === todayForecast?.date" class="mt-1 block text-xs text-slate-400">體感
               {{ Math.round(weather.current.feelslike_c) }}°</span>
             <div class="mt-2 flex flex-col items-end gap-1 text-[11px] text-slate-400 sm:text-xs">
+              <div class="flex items-center justify-between w-full">
+                <span>最高 <b
+                    class="ml-1 text-slate-100">{{ Math.round(selectedForecast?.day.maxtemp_c ?? weather.current.temp_c) }}°</b></span>
+                <span>最低 <b
+                    class="ml-1 text-slate-100">{{ Math.round(selectedForecast?.day.mintemp_c ?? weather.current.temp_c) }}°</b></span>
+              </div>
               <span>{{ dayLabel(selectedForecast?.date, weather.forecast.forecastday.findIndex(day => day.date === selectedForecast?.date)) }}均溫
                 <b
                   class="ml-1 text-slate-100">{{ Math.round(selectedForecast?.day.avgtemp_c ?? weather.current.temp_c) }}°</b>
               </span>
               <span v-if="selectedDate === todayForecast?.date && yesterday">
-                較昨天
+                較過去24小時均溫
                 <b class="ml-1 font-semibold text-amber-200">
                   {{ temperatureDelta === 0 ? '相同' : `${temperatureDelta > 0 ? '高' : '低'} ${Math.abs(temperatureDelta)}°` }}
                 </b>
@@ -81,13 +87,6 @@
                 class="max-w-40 text-slate-500">{{ historyMessage }}</span>
             </div>
           </div>
-        </div>
-
-        <div class="mb-4 grid grid-cols-[auto_1fr_auto_auto] items-center gap-2 text-xs text-slate-400">
-          <span>{{ dayLabel(selectedForecast?.date, weather.forecast.forecastday.findIndex(day => day.date === selectedForecast?.date)) }}</span>
-          <div class="h-1 rounded-full bg-gradient-to-r from-indigo-400 to-amber-300" />
-          <span>{{ Math.round(todayForecast?.day.mintemp_c ?? weather.current.temp_c) }}°</span>
-          <b class="text-slate-100">{{ Math.round(todayForecast?.day.maxtemp_c ?? weather.current.temp_c) }}°</b>
         </div>
 
         <div class="flex items-center justify-between gap-1 border-t border-white/5 pt-3">
@@ -148,7 +147,8 @@
           class="mt-3 flex gap-1 overflow-x-auto border-t border-white/5 py-2 [scrollbar-width:thin] [scrollbar-color:#475569_transparent]">
           <article v-for="hour in timelineHours" :key="hour.time_epoch"
             class="flex min-w-[50px] shrink-0 flex-col items-center gap-1 rounded-md p-1"
-            :data-current-hour="hour.time_epoch === currentHourEpoch">
+            :data-current-hour="hour.time_epoch === currentHourEpoch"
+            :class="hour.time_epoch === currentHourEpoch ? 'bg-indigo-400/15 ring-1 ring-indigo-300/50' : ''">
             <span
               class="whitespace-nowrap text-[10px]">{{ hour.time_epoch === currentHourEpoch ? '現在' : formatHour(hour.time) }}
             </span>
@@ -169,7 +169,7 @@
         <div ref="daysScroller"
           class="flex gap-2 overflow-x-auto border-t border-white/5 py-2 [scrollbar-width:thin] [scrollbar-color:#475569_transparent]">
           <button v-for="(day, index) in weather.forecast.forecastday" :key="day.date"
-            class="flex min-w-[70px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border px-2 py-2.5 transition-colors"
+            class="flex min-w-[70px] shrink-0 flex-col items-center gap-1.5 rounded-md border px-2 py-2.5 transition-colors"
             :data-selected-day="selectedDate === day.date"
             :class="selectedDate === day.date ? 'border-indigo-300/60 bg-slate-700/80' : 'border-transparent bg-slate-700/40 hover:bg-slate-700/70'"
             @click="selectedDate = day.date;">
@@ -194,6 +194,11 @@
       </section>
       <p v-if="error" class="text-xs text-rose-300">{{ error }}</p>
     </template>
+    <footer class="pb-2 text-center text-[10px] text-slate-500">
+      天氣資料：<a class="underline underline-offset-2" href="https://open-meteo.com/" target="_blank"
+        rel="noreferrer">Open-Meteo</a>
+      <span class="px-1">·</span>地名資料：Google Maps Platform
+    </footer>
   </main>
 </template>
 
@@ -210,7 +215,7 @@ const weather = ref(null)
 const yesterday = ref(null)
 const loading = ref(false)
 const error = ref('')
-const historyMessage = ref('昨天的歷史資料暫時無法取得')
+const historyMessage = ref('過去24小時歷史資料暫時無法取得')
 const selectedDate = ref('')
 const hourlyScroller = ref(null)
 const daysScroller = ref(null)
@@ -317,19 +322,32 @@ async function loadYesterday(today, place) {
   try {
     const result = apiData(await history(encodeURIComponent(place), dateString))
     yesterday.value = result.forecast?.forecastday?.[0] || null
-    if (!yesterday.value) historyMessage.value = '目前方案未提供昨天的歷史天氣資料'
+    if (!yesterday.value) historyMessage.value = 'Open-Meteo 沒有回傳前一天資料'
   } catch (err) {
-    historyMessage.value = err.message?.toLowerCase().includes('plan') || err.message?.toLowerCase().includes('subscription') ? '目前 WeatherAPI 方案不支援歷史天氣資料' : '昨天的歷史資料暫時無法取得'
+    historyMessage.value = err.message || '過去24小時歷史資料暫時無法取得'
   }
 }
 
 function searchLocation() { if (input.value.trim()) loadWeather(input.value.trim()) }
 
 function locateMe() {
-  if (!navigator.geolocation) { error.value = '此瀏覽器不支援定位，請直接搜尋地區'; return }
+  if (!navigator.geolocation) {
+    loading.value = false
+    error.value = '此裝置不支援定位，請允許位置權限後再試一次'
+    return
+  }
   loading.value = true
   error.value = ''
-  navigator.geolocation.getCurrentPosition(({ coords }) => loadWeather(`${coords.latitude},${coords.longitude}`), () => { loading.value = false; error.value = '無法取得目前位置，請允許定位或搜尋地區' }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 })
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => loadWeather(`${coords.latitude},${coords.longitude}`),
+    (positionError) => {
+      loading.value = false
+      error.value = positionError.code === 1
+        ? '未允許位置權限，請在裝置設定中允許定位後再試一次'
+        : '目前無法取得天氣，請檢查位置服務後再試一次'
+    },
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
+  )
 }
 
 onMounted(() => {
