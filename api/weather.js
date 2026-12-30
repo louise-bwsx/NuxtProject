@@ -81,33 +81,39 @@ async function geocode(query) {
 
 async function loadGoogleGeocoder() {
   if (!mapsGeocoderPromise) {
-    mapsGeocoderPromise = new Promise((resolve, reject) => {
-      if (window.google?.maps?.importLibrary) return resolve()
-      const existing = document.querySelector('#google-maps-js')
-      if (existing) {
-        existing.addEventListener('load', resolve, { once: true })
-        existing.addEventListener('error', () => reject(new Error('Google Maps JavaScript API 載入失敗')), { once: true })
-        return
+    mapsGeocoderPromise = (async () => {
+      if (!window.google?.maps?.importLibrary) {
+        const google = window.google ||= {}
+        const maps = google.maps ||= {}
+        const libraries = new Set()
+        const params = new URLSearchParams({ key: geocodingKey, v: 'weekly', loading: 'async' })
+        let scriptPromise
+
+        maps.importLibrary = (library, ...args) => {
+          libraries.add(library)
+          scriptPromise ||= new Promise((resolve, reject) => {
+            const script = document.createElement('script')
+            params.set('libraries', [...libraries].join(','))
+            params.set('callback', 'google.maps.__weatherMapsReady')
+            maps.__weatherMapsReady = resolve
+            script.src = `https://maps.googleapis.com/maps/api/js?${params}`
+            script.async = true
+            script.onerror = () => reject(new Error('Google Maps JavaScript API 載入失敗'))
+            document.head.appendChild(script)
+          })
+          return scriptPromise.then(() => maps.importLibrary(library, ...args))
+        }
       }
-      const script = document.createElement('script')
-      script.id = 'google-maps-js'
-      script.async = true
-      script.defer = true
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(geocodingKey)}&v=weekly&loading=async`
-      script.onload = resolve
-      script.onerror = () => reject(new Error('Google Maps JavaScript API 載入失敗'))
-      document.head.appendChild(script)
+
+      const { Geocoder } = await window.google.maps.importLibrary('geocoding')
+      return { geocoder: new Geocoder() }
+    })().catch(error => {
+      // Allow a later location attempt to retry after transient script/API errors.
+      mapsGeocoderPromise = undefined
+      throw error
     })
   }
-  try {
-    await mapsGeocoderPromise
-    const { Geocoder } = await window.google.maps.importLibrary('geocoding')
-    return { geocoder: new Geocoder() }
-  } catch (error) {
-    // Allow a later location attempt to retry after transient script/API errors.
-    mapsGeocoderPromise = undefined
-    throw error
-  }
+  return mapsGeocoderPromise
 }
 
 async function fetchPlaceWeather(query) {

@@ -194,9 +194,12 @@
       </section>
       <p v-if="error" class="text-xs text-rose-300">{{ error }}</p>
     </template>
-    <footer class="pb-2 text-center text-[10px] text-slate-500">
-      天氣資料：<a class="underline underline-offset-2" href="https://open-meteo.com/" target="_blank"
-        rel="noreferrer">Open-Meteo</a>
+
+    <footer class="text-center text-[10px] text-slate-500">
+      天氣資料：
+      <a class="underline underline-offset-2" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+        Open-Meteo
+      </a>
       <span class="px-1">·</span>地名資料：Google Maps Platform
     </footer>
   </main>
