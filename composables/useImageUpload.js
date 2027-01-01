@@ -46,7 +46,7 @@ export const useImageUpload = (content, textareaRef) => {
 
       // 替換占位符為實際的圖片鏈接
       const imageName = file.name.replace(/\.[^/.]+$/, '') // 移除副檔名作為 alt text
-      const imageMarkdown = `![${imageName}](http://www.louise.tw/static/images/${newFileName})\n`
+      const imageMarkdown = `![${imageName}](${import.meta.env.VITE_BASE_URL}/static/images/${newFileName})\n`
 
       content.value = content.value.replace(PLACEHOLDER_REGEX, imageMarkdown)
     } catch (error) {
