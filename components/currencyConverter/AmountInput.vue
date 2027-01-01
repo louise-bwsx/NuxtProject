@@ -1,5 +1,5 @@
 <template>
-  <div class="flex space-x-2">
+  <div class="flex space-x-2 p-2 border-t border-base-300">
     <el-select v-model="selectedCurrency" size="large" class="shrink-0" style="width: 110px">
       <el-option v-for="item in options" :key="item.code" :label="item.name" :value="item.name" />
     </el-select>

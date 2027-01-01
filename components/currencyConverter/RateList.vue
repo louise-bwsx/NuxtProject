@@ -1,5 +1,5 @@
 <template>
-  <div ref="listRef" class="flex-1 overflow-auto">
+  <div ref="listRef" class="flex-1 px-2 overflow-auto bg-[#191E24]">
     <div v-for="rate in rates" :key="rate.key" class="flex w-full justify-between items-center border-b py-3 relative
          hover:bg-base-300 transition-colors duration-200 cursor-pointer">
       <div class="flex space-x-4 ps-3">

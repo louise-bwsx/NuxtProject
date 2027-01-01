@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col mx-auto w-full h-full space-y-4 pt-2 px-2 overflow-hidden aaa">
-    <div class="flex items-center justify-between gap-2">
-      <div class="text-md font-semibold flex items-center">上次更新時間 {{ formattedLastRefreshTime }}</div>
+  <div class="flex flex-col mx-auto w-full h-full overflow-hidden border-s border-e border-black">
+    <div class="flex items-center justify-between p-2 gap-2 shadow-lg z-30">
+      <div class="text-sm font-semibold flex items-center">上次更新時間 {{ formattedLastRefreshTime }}</div>
       <button @click="resetSort" class="btn px-4 py-2">重置排序</button>
     </div>
 

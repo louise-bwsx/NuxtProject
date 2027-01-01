@@ -1,6 +1,6 @@
 <template>
   <!-- 20251009 加上h-full 避免Dock因為內容太少跑版 -->
-  <div class="w-full h-full flex flex-col justify-start items-center overflow-y-auto">
+  <div class="w-full h-full flex flex-col justify-start items-center overflow-y-auto border-s border-e border-black">
     <!-- 20251009 從v-model:showSearchInput改成:showSearchInput 避免出現Error提示 -->
     <SearchInput :showSearchInput="showSearchInput" @onReset="onReset" @onSearch="onSearch" />
 

@@ -1,15 +1,15 @@
 <template>
-  <div class="relative flex h-full bg-[#191E24]">
+  <div class="relative flex h-full bg-[#191E24] border-s border-e border-black">
     <!-- 側邊欄 -->
     <div :class="[
       'fixed inset-y-0 left-0 z-50 w-80 bg-[#1D232A] border-r border-[#6EED00]/80 transition-all duration-300 ease-out',
       sidebarOpen ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'
     ]">
       <!-- 側邊欄頭部 -->
-      <div class="p-4 border-b border-[#6EED00]/80">
+      <div class="p-2 border-b border-[#6EED00]/80">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold">對話歷史</h2>
-          <button @click="sidebarOpen = false" class="btn btn-ghost btn-sm btn-circle text-white hover:bg-white/10">
+          <button @click="sidebarOpen = false" class="btn btn-ghost btn-sm p-1 text-white hover:bg-white/10">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -26,7 +26,7 @@
       </div>
 
       <!-- 對話歷史列表 -->
-      <div class="overflow-y-auto h-[calc(100vh-140px)] p-3">
+      <div class="overflow-y-auto h-[calc(100vh-140px)] p-2">
         <div class="space-y-2">
           <div v-for="group in aiChat.groupList" :key="group.id" @click="!editingId && selectChat(group.id)" :class="[
             'group p-3 rounded-lg cursor-pointer transition-all duration-200 relative',
@@ -135,34 +135,32 @@
     <!-- 主要內容區域 -->
     <div class="flex flex-col flex-1 h-full">
       <!-- Header -->
-      <div class="navbar bg-[#1D232A] shadow-lg z-30">
-        <div class="flex-1">
-          <div class="flex items-center space-x-3">
-            <!-- 漢堡選單按鈕 -->
-            <button @click="sidebarOpen = true" class="btn btn-ghost btn-sm btn-circle text-white hover:bg-white/10">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
+      <div class="relative flex w-full items-center p-2 bg-[#1D232A] shadow-lg z-30">
+        <div class="flex flex-1 items-center space-x-3">
+          <!-- 漢堡選單按鈕 -->
+          <button @click="sidebarOpen = true" class="btn btn-ghost btn-sm p-1 text-white hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
 
-            <div class="dropdown dropdown-hover dropdown-bottom">
-              <div tabindex="0" role="button" class="btn flex justify-start overflow-x-auto truncate text-left">
-                {{ aiChat.model }}
-                <p class="text-xs text-gray-400">{{ aiChat.isOnline ? 'Online' : 'Offline' }}</p>
-              </div>
-
-              <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-150 flex-1 shadow-sm">
-                <li><a class="text-nowrap" @click="aiChat.model = `gemma3:4b`">gemma3:4b</a></li>
-                <li><a class="text-nowrap" @click="aiChat.model = `gpt-oss:20b`">gpt-oss:20b</a></li>
-              </ul>
+          <div class="dropdown dropdown-hover dropdown-bottom">
+            <div tabindex="0" role="button" class="btn flex justify-start overflow-x-auto truncate text-left">
+              {{ aiChat.model }}
+              <p class="text-xs text-gray-400">{{ aiChat.isOnline ? 'Online' : 'Offline' }}</p>
             </div>
+
+            <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-150 flex-1 shadow-sm">
+              <li><a class="text-nowrap" @click="aiChat.model = `gemma3:4b`">gemma3:4b</a></li>
+              <li><a class="text-nowrap" @click="aiChat.model = `gpt-oss:20b`">gpt-oss:20b</a></li>
+            </ul>
           </div>
         </div>
 
         <!-- 隱身模式切換 -->
         <div v-if="aiChat.history.length <= 0" class="flex-none">
           <button @click="aiChat.toggleIncognito()" :class="[
-            'btn btn-sm',
+            'btn btn-sm p-1',
             aiChat.isIncognito
               ? 'bg-[#FAD803] hover:bg-[#FAD803]/90 text-[#0d263f] border-none'
               : 'btn-ghost text-gray-400 hover:bg-white/10'
@@ -181,15 +179,14 @@
           </button>
         </div>
 
+        <!-- 隱身模式提示條 -->
+        <!-- 不能使用v-if隱藏 會導致動畫無法播放 -->
+        <div v-if="aiChat.isIncognito"
+          class="absolute inset-x-0 top-full z-20 flex items-center gap-2 border-b border-[#FAD803]/30 bg-[#FAD803]/10 px-4 py-2">
+          <span class="text-sm text-[#FAD803]">隱身模式已啟用 - 此對話不會被儲存</span>
+        </div>
       </div>
 
-      <!-- 隱身模式提示條 -->
-      <!-- 不能使用v-if隱藏 會導致動畫無法播放 -->
-      <div v-if="aiChat.isIncognito"
-        class="absolute top-[65px] left-0 right-0 bg-[#FAD803]/10 border-b border-[#FAD803]/30 px-4 py-2 flex items-center gap-2 z-20 transition-all duration-300 ease-out pointer-events-none"
-        :class="aiChat.isIncognito ? 'translate-y-0 opacity-100 pointer-events-auto' : '-translate-y-full opacity-0'">
-        <span class="text-sm text-[#FAD803]">隱身模式已啟用 - 此對話不會被儲存</span>
-      </div>
 
       <!-- 訊息區域 -->
       <div class="overflow-y-auto flex-1 px-4 py-6 space-y-10 lg:px-8 h-full">
@@ -253,7 +250,7 @@
       </div>
 
       <!-- 輸入區域 -->
-      <div class="w-full bg-base-100 border-t border-base-300 p-4">
+      <div class="w-full bg-base-100 border-t border-base-300 p-2">
         <div class="flex items-center space-x-2 max-w-4xl mx-auto">
           <div class="flex items-center min-h-[40px] flex-1 relative">
             <el-input type="textarea" v-model="aiChat.input" placeholder="輸入訊息... (Shift+Enter 換行)"
