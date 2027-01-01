@@ -120,8 +120,6 @@
                 </button>
               </div>
             </div>
-            <!-- TODO: 時間 -->
-            <!-- <p class="text-xs text-[#FAD803]">{{ group.time }} 2025/2</p> -->
           </div>
         </div>
       </div>
