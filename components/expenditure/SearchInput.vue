@@ -1,29 +1,36 @@
 <template>
-  <div v-show="props.showSearchInput" class="flex flex-col p-[8px] gap-[8px] w-full">
-    <el-input ref="keywordInputRef" class="flex-1" type="text" v-model="keyword" placeholder="搜尋" clearable size="large"
-      @keydown.enter="onSearch" @keydown.esc="onReset" />
+  <Transition enter-active-class="transition-[max-height,opacity] duration-300 ease-in-out"
+    enter-from-class="max-h-0 opacity-0" enter-to-class="max-h-[600px] opacity-100"
+    leave-active-class="transition-[max-height,opacity] duration-300 ease-in-out"
+    leave-from-class="max-h-[600px] opacity-100" leave-to-class="max-h-0 opacity-0">
+    <div v-show="props.showSearchInput" class="w-full overflow-hidden">
+      <div class="flex flex-col p-[8px] gap-[8px]">
+        <el-input ref="keywordInputRef" class="flex-1" type="text" v-model="keyword" placeholder="搜尋" clearable
+          size="large" @keydown.enter="onSearch" @keydown.esc="onReset" />
 
-    <el-date-picker class="flex-1 min-w-full" v-model="dateRange" type="daterange" unlink-panels range-separator="到"
-      start-placeholder="起始日" end-placeholder="結束日" :shortcuts="shortcuts" size="large" format="YYYY/MM/DD"
-      value-format="YYYY-MM-DD" />
+        <el-date-picker class="flex-1 min-w-full" v-model="dateRange" type="daterange" unlink-panels range-separator="到"
+          start-placeholder="起始日" end-placeholder="結束日" :shortcuts="shortcuts" size="large" format="YYYY/MM/DD"
+          value-format="YYYY-MM-DD" />
 
-    <!-- 20251110 只有在筆記列表的搜尋才要顯示SortButton -->
-    <div v-if="route.path == '/notes'" class="flex gap-2 overflow-hidden">
-      <SortButton title="新增日期" value="createDate" :sortType="sortType" :sortOption="sortOption"
-        @onClick="onSort('createDate')" />
-      <SortButton title="觀看次數" value="viewCount" :sortType="sortType" :sortOption="sortOption"
-        @onClick="onSort('viewCount')" />
-      <SortButton title="讚數" value="likeCount" :sortType="sortType" :sortOption="sortOption"
-        @onClick="onSort('likeCount')" />
-      <SortButton title="倒讚數" value="likeCount" :sortType="sortType" :sortOption="sortOption"
-        @onClick="onSort('dislikeCount')" />
+        <!-- 20251110 只有在筆記列表的搜尋才要顯示SortButton -->
+        <div v-if="route.path == '/notes'" class="flex gap-2 overflow-hidden">
+          <SortButton title="新增日期" value="createDate" :sortType="sortType" :sortOption="sortOption"
+            @onClick="onSort('createDate')" />
+          <SortButton title="觀看次數" value="viewCount" :sortType="sortType" :sortOption="sortOption"
+            @onClick="onSort('viewCount')" />
+          <SortButton title="讚數" value="likeCount" :sortType="sortType" :sortOption="sortOption"
+            @onClick="onSort('likeCount')" />
+          <SortButton title="倒讚數" value="likeCount" :sortType="sortType" :sortOption="sortOption"
+            @onClick="onSort('dislikeCount')" />
+        </div>
+
+        <div class="flex w-full gap-[8px]">
+          <button @click="onReset" class="btn flex-1">重設</button>
+          <button @click="onSearch" class="btn flex-1">搜尋</button>
+        </div>
+      </div>
     </div>
-
-    <div class=" flex w-full gap-[8px]">
-      <button @click="onReset" class="btn flex-1">重設</button>
-      <button @click="onSearch" class="btn flex-1">搜尋</button>
-    </div>
-  </div>
+  </Transition>
 </template>
 
 <script setup>

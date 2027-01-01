@@ -1,8 +1,9 @@
 <template>
   <div class="flex flex-col mx-auto w-full h-full space-y-4 pt-2 px-2 overflow-hidden aaa">
-    <div class="text-lg font-semibold flex items-center">上次更新時間 {{ formattedLastRefreshTime }}</div>
-
-    <button @click="resetSort" class="btn px-4 py-2">清除存檔排序</button>
+    <div class="flex items-center justify-between gap-2">
+      <div class="text-md font-semibold flex items-center">上次更新時間 {{ formattedLastRefreshTime }}</div>
+      <button @click="resetSort" class="btn px-4 py-2">重置排序</button>
+    </div>
 
     <RateList :sortedKeys="sortedKeys" :rates="convertedRates" :amount="amount" :names="currencyCNMap"
       @sort-end="saveSortedKeys" />

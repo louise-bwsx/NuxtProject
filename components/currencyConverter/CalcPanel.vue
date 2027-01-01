@@ -1,9 +1,9 @@
 <template>
   <!-- 背景淡入淡出 + 面板從底部滑入 -->
-  <div class="fixed inset-0 z-50 flex items-end bg-black/50 transition-opacity duration-300"
+  <div class="fixed inset-0 z-50 flex items-end bg-black/50 transition-opacity duration-200"
     :class="open ? 'opacity-100' : 'opacity-0 pointer-events-none'" @click.self="open = false">
     <div
-      class="w-full bg-base-200 p-4 space-y-3 rounded-t-2xl transition-transform duration-300 ease-out border border-gray-700"
+      class="w-full bg-base-200 p-4 space-y-3 rounded-t-2xl transition-transform duration-200 ease-out border border-gray-700"
       :class="open ? 'translate-y-0' : 'translate-y-full'">
       <div class="text-right text-sm opacity-60 min-h-[1.25rem] break-all">{{ expr || '0' }}</div>
       <div class="text-right text-3xl font-semibold min-h-[2.25rem]">{{ calcResult ?? '' }}</div>

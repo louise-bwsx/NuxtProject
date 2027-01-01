@@ -5,6 +5,7 @@
     <SearchInput :showSearchInput="showSearchInput" @onReset="onReset" @onSearch="onSearch" />
 
     <ResponseDataTable />
+    <MobileInput />
 
     <button @click="onClickSearchButton"
       class="fixed bottom-20 left-5 bg-[rgba(0,0,0,0.75)] w-[40px] h-[40px] flex justify-center items-center rounded-full">
@@ -23,6 +24,7 @@ import { useToastStore } from '~/stores/toast';
 import { useRoute } from 'vue-router';
 import ResponseDataTable from "~/components/expenditure/ResponseDataTable.vue";
 import SearchInput from '~/components/expenditure/SearchInput.vue';
+import MobileInput from '~/components/expenditure/MobileInput.vue';
 
 usePageSeo({
   title: '開銷紀錄',

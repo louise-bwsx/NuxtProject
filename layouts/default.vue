@@ -17,8 +17,6 @@
 
     <Dock />
 
-    <!-- 20250911 為了讓mask覆蓋整個螢幕 將MobileInput從expenditureReport移到這裡 -->
-    <MobileInput />
     <Toast />
     <!-- <DevSize /> -->
   </div>
@@ -26,7 +24,6 @@
 
 <script setup>
 import GoogleLoginButton from '~/components/common/GoogleLoginButton.vue';
-import MobileInput from '~/components/expenditure/MobileInput.vue';
 import Toast from "~/components/common/Toast.vue";
 import Dock from '~/components/common/Dock.vue';
 import DevSize from '~/components/common/DevSize.vue';
