@@ -52,6 +52,10 @@
     <NuxtLink to="/ttsDemo" class="btn btn-primary">
       TTSDemo
     </NuxtLink>
+
+    <NuxtLink to="/language" class="btn btn-primary">
+      語言練習
+    </NuxtLink>
   </div>
 </template>
 
