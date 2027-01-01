@@ -19,7 +19,8 @@ export const useNote = () => {
     title.value = data == undefined ? "" : data.title
     createDate.value = data == undefined ? "" : data.createDate
     updateDate.value = data == undefined ? "" : data.updateDate
-    tags.value = data == undefined ? "" : data.tags
+    // 20270101 避免進入新增筆記時出現warning
+    tags.value = data == undefined ? [] : (data.tags ?? [])
 
     // 避免新增筆記時觸發增加觀看數 導致出現ErrorToast
     if (uid.value != "") {

@@ -5,7 +5,10 @@
       <SearchInput :showSearchInput="showSearchInput" @onReset="notesStore.resetLoadingState"
         @onSearch="notesStore.resetLoadingState()" />
 
-      <Item v-for="note in notesStore.notes" :key="note" :note="note" />
+      <div v-if="notesStore.notes.length === 0" class="flex h-full items-center justify-center text-gray-400">
+        目前沒有筆記
+      </div>
+      <Item v-else v-for="note in notesStore.notes" :key="note" :note="note" />
     </div>
 
     <button @click="onClickSearchButton"

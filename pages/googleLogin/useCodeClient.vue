@@ -8,7 +8,6 @@
 import { useCodeClient } from '#imports';
 
 const handleOnSuccess = (response) => {
-  console.log(`response.code: ${response.code}`);
   verifyTokenWithBackend(response.code)
 };
 
@@ -16,7 +15,7 @@ const handleOnError = (errorResponse) => {
   console.log("Error: ", errorResponse);
 };
 
-const {isReady, login} = useCodeClient({
+const { isReady, login } = useCodeClient({
   onSuccess: handleOnSuccess,
   onError: handleOnError,
   scope: 'openid profile email',

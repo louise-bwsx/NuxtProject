@@ -1,5 +1,4 @@
 <template>
-  <!-- TODO: 沒有筆記時 顯示沒有筆記 -->
   <!-- 20250825 為了避免 title中因為其他字符 # 導致在搜尋時被截斷 使用encodeURIComponent -->
   <!-- 20251101 改用query避免因為"/"導致無法取得正確的筆記內容 -->
   <div :to="`/notes/read?title=${encodeURIComponent(note.title)}`"

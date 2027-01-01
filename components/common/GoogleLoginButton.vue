@@ -18,7 +18,7 @@ const picture = ref("")
 const isInApp = ref(false)
 
 const handleOnSuccess = (response) => {
-  console.log(`response.code: ${response.code}`);
+  // console.log(`response.code: ${response.code}`);
   verifyWithBackend({ code: response.code })
 };
 
